@@ -1,0 +1,59 @@
+server:
+  port: 9000
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/spring-microservices-realm
+          jwk-set-uri: http://localhost:8180/realms/spring-microservices-realm/protocol/openid-connect/certs
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html #Swagger will be available at - http://localhost:9000/swagger-ui.html
+    urls:
+      - name: Order Service
+        url: /aggregate/order-service/v3/api-docs
+      - name: Inventory Service
+        url: /aggregate/inventory-service/v3/api-docs
+      - name: Product Service
+        url: /aggregate/product-service/v3/api-docs
+  api-docs:
+    path: /api-docs #Swagger API docs will be available at - http://localhost:9000/api-docs
+
+#actuator config for circuit breaker health check
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: circuitbreakers,health
+  endpoint:
+    health:
+      show-details: always
+
+#Resilience4j config for circuit breaker
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED #We can also have TIME_BASED
+        slidingWindowSize: 10
+        failureRateThreshold: 50 #Out of 10 if 5 requests fail, then the circuit will open
+        waitDurationInOpenState: 5s #After 5 sec the circuit goes to haf-open state and allow 3 calls
+        permittedNumberOfCallsInHalfOpenState: 3
+        autoTransitionFromOpenToHalfOpenEnabled: true
+        minimumNumberOfCalls: 5 #Minimum number of calls before the circuit breaker can calculate the failure rate
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 3s #means if the service does not respond within 3 sec, its counted as a failure for the circuit breaker
+
+#resilience4j retry config
+  retry:
+    configs:
+      default:
+        maxAttempts: 3 #Number of retry attempts
+        waitDuration: 2s #Wait duration between retries
