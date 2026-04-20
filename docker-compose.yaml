@@ -51,7 +51,7 @@ services:
     image: grafana/tempo:2.2.2
     command: [ '-config.file=/etc/tempo.yaml' ]
     volumes:
-      - ./docker/tempo/tempo.yml:/etc/tempo.yaml:ro
+      - ./docker/tempo/tempo.yml:/etc/tempo.yml:ro
       - ./docker/tempo/tempo-data:/tmp/tempo
     ports:
       - '3110:3100' # Tempo
